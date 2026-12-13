@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "skill-trace": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/codex-skills.mjs", "--mcp"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

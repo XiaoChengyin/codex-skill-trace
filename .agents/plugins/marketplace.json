@@ -1,0 +1,12 @@
+{
+  "name": "local-skill-tools",
+  "interface": { "displayName": "本地技能工具" },
+  "plugins": [
+    {
+      "name": "skill-trace",
+      "source": { "source": "local", "path": "./plugins/skill-trace" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

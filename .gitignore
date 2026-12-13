@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+coverage/
+.env
+.env.*
+*.log
+*.jsonl
+*.jsonl.zst
+*.csv
+*.sqlite*
+.codex/
+work/
+outputs/

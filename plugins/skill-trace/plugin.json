@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skill-trace",
+  "version": "1.1.0",
+  "description": "按对话和轮次查看本机 Codex 技能读取与正文注入记录。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "技能记录",
+        "shortDescription": "按对话查看每一轮加载的技能",
+        "longDescription": "使用本机 Codex 会话日志，按标题或对话链接查看技能读取时间，并分别标注正文注入与子代理操作。",
+        "developerName": "XiaoChengyin",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "brandColor": "#007765",
+        "websiteURL": "https://github.com/XiaoChengyin/codex-skill-trace"
+      }
+    }
+  }
+}

@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>技能记录</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fcfcfb;
+        --bg: white;
+        --ink: #1d2525;
+        --mute: #64706e;
+        --border: #e0e5e3;
+        --accent: #007765;
+        --pale: #e3f5ef;
+        --soft: #f0f3f2;
+        --purple: #68539e;
+        --violet: #f1edfc;
+        --shadow: 0 10px 24px #17272312;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #191a1b;
+          --bg: #222425;
+          --ink: #efefed;
+          --mute: #a5aeae;
+          --border: #393d3e;
+          --accent: #73dec5;
+          --pale: #173b33;
+          --soft: #2d3031;
+          --purple: #c7aff9;
+          --violet: #39304e;
+          --shadow: 0 8px 26px #0004;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "PingFang SC",
+          "Microsoft Yahei",
+          sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: auto;
+        padding: 20px clamp(14px, 4vw, 25px) 25px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+      }
+      button:hover,
+      select:hover {
+        background-color: var(--soft);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      h1 {
+        font-size: 18px;
+        letter-spacing: 0.3px;
+        line-height: 1.3;
+        margin: 0;
+        font-weight: 650;
+      }
+      .icon {
+        color: var(--accent);
+      }
+      .square {
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+      }
+      .tiny {
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .status {
+        gap: 6px;
+        white-space: nowrap;
+      }
+      #dot {
+        border-radius: 50%;
+        width: 7px;
+        height: 7px;
+        background: var(--accent);
+      }
+      #dot.warn {
+        background: #d79635;
+      }
+      #choose {
+        width: 100%;
+        margin-top: 16px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 13px;
+      }
+      #choose:hover {
+        border-color: var(--accent);
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      #title {
+        font-weight: 600;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        font-size: 15px;
+      }
+      #sid {
+        display: block;
+        user-select: all;
+        overflow-wrap: anywhere;
+        margin-top: 3px;
+        font:
+          11px/1.55 ui-monospace,
+          Menlo,
+          monospace;
+        color: var(--mute);
+      }
+      #chooser {
+        position: relative;
+      }
+      #picker {
+        border: 1px solid var(--border);
+        padding: 10px;
+        background: var(--bg);
+        border-radius: 13px;
+        margin-top: 6px;
+        box-shadow: var(--shadow);
+        z-index: 2;
+      }
+      #picker.float {
+        position: absolute;
+        width: 100%;
+        top: 100%;
+        left: 0;
+      }
+      #search {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 10px;
+        font-size: 13px;
+        background: var(--paper);
+      }
+      #matches {
+        max-height: min(50vh, 420px);
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      #matches button {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+      }
+      #matches span {
+        display: block;
+      }
+      #matches button.chosen {
+        color: var(--accent);
+        background: var(--pale);
+      }
+      #empty,
+      #hint,
+      #error {
+        font-size: 12px;
+        color: var(--mute);
+        margin: 9px 3px;
+      }
+      #error {
+        color: #bd6d25;
+      }
+      #stats {
+        font-size: 13px;
+        margin: 17px 0 11px;
+        color: var(--mute);
+      }
+      #stats strong {
+        font-size: 17px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      #chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 17px;
+      }
+      .chip {
+        padding: 4px 10px;
+        font-size: 12px;
+        line-height: 1.55;
+        border-radius: 7px;
+        background: var(--soft);
+        border: 1px solid transparent;
+        overflow-wrap: anywhere;
+      }
+      .chip.on {
+        background: var(--pale);
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 23%, transparent);
+      }
+      #filters {
+        border-top: 1px solid var(--border);
+        padding: 14px 0 4px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      label {
+        cursor: pointer;
+        white-space: nowrap;
+        gap: 4px !important;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--accent);
+        margin: 0;
+        width: 14px;
+        height: 14px;
+      }
+      select {
+        max-width: 100%;
+        font-size: 12px;
+        background: var(--bg);
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        padding: 6px 5px;
+      }
+      #order {
+        font-size: 12px;
+        padding: 4px 5px;
+        color: var(--mute);
+        border-radius: 6px;
+      }
+      #turns {
+        padding-top: 12px;
+      }
+      .item {
+        margin-left: 5px;
+        border-left: 1px solid var(--border);
+        position: relative;
+        padding: 0 0 22px 18px;
+      }
+      .item:last-child {
+        padding-bottom: 8px;
+        border-color: transparent;
+      }
+      .item:before {
+        content: "";
+        position: absolute;
+        left: -5px;
+        top: 6px;
+        width: 9px;
+        height: 9px;
+        background: var(--accent);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px var(--paper);
+      }
+      .item.off:before {
+        background: var(--paper);
+        border: 1.5px solid var(--mute);
+        width: 7px;
+        height: 7px;
+      }
+      .turn {
+        font-weight: 620;
+        font-size: 14px;
+      }
+      .question {
+        font-size: 13px;
+        color: var(--mute);
+        word-break: break-word;
+        margin: 5px 0 0;
+        white-space: pre-wrap;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        margin-top: 8px;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+      }
+      .name {
+        font:
+          500 13px/1.6 ui-monospace,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+        flex: 1;
+        min-width: 73px;
+      }
+      .badge {
+        color: var(--accent);
+        background: var(--pale);
+        font-size: 11px;
+        font-weight: 550;
+        white-space: nowrap;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+      .badge.inject {
+        color: var(--purple);
+        background: var(--violet);
+      }
+      .no {
+        margin: 6px 0 0;
+      }
+      .neutral {
+        padding: 20px 10px;
+        text-align: center;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      time {
+        font-variant-numeric: tabular-nums;
+      }
+      details {
+        font-size: 12px;
+        color: var(--mute);
+        padding: 12px 0 0;
+        border-top: 1px solid var(--border);
+        margin-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 500;
+      }
+      details p {
+        line-height: 1.7;
+        margin: 8px 0 0;
+      }
+      #reload[disabled] svg {
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 335px) {
+        .status {
+          font-size: 11px;
+        }
+        h1 {
+          font-size: 16px;
+        }
+        main {
+          padding: 14px 10px;
+        }
+        .item {
+          padding-left: 12px;
+        }
+        .row {
+          gap: 5px;
+          padding: 8px;
+        }
+      }
+      #launch {
+        background: var(--pale);
+        color: var(--accent);
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 20px;
+        white-space: nowrap;
+        padding: 5px 9px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        text-decoration: none;
+      }
+      #launch:hover {
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      #launch:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      @media (max-width: 395px) {
+        header .status #state {
+          display: none;
+        }
+      }
+      @media (max-width: 280px) {
+        header {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="line spread">
+        <div class="line">
+          <svg
+            class="icon"
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 7l9-4 9 4-9 4-9-4ZM3 12l9 4 9-4M3 17l9 4 9-4" />
+          </svg>
+          <h1>技能记录</h1>
+        </div>
+        <div class="line">
+          <span class="line status tiny"
+            ><span id="dot"></span><span id="state" role="status">读取中</span></span
+          ><a
+            id="launch"
+            hidden
+            href="codex://plugins/skill-trace@local-skill-tools/app/skill_trace"
+            title="在桌面端打开已安装的技能记录插件"
+            >打开插件<svg
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 12l8-8M5 4h7v7" /></svg></a
+          ><button class="square" id="reload" title="刷新记录" aria-label="刷新记录">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16.5 8a7 7 0 1 0-.8 6M16.5 3v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div id="chooser">
+        <button class="line spread" id="choose" aria-expanded="false">
+          <span class="grow"
+            ><span id="title">选择对话</span><span id="sid">可按标题查找或粘贴链接</span></span
+          ><svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.5"
+          >
+            <path d="m3.5 6 4.5 4 4.5-4" />
+          </svg>
+        </button>
+        <div id="picker" hidden>
+          <input
+            id="search"
+            type="search"
+            aria-label="查找对话"
+            placeholder="搜索标题、粘贴对话链接或 ID"
+            autocomplete="off"
+          />
+          <div id="hint">Mac 在目标对话中按 ⌘⌥L 复制链接</div>
+          <div id="matches"></div>
+        </div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div id="empty">正在读取本机对话索引…</div>
+      <section id="panel" hidden>
+        <div id="stats"></div>
+        <div id="chips"></div>
+        <div class="line spread" id="filters">
+          <select id="type" aria-label="筛选轮次">
+            <option value="">全部轮次</option>
+            <option value="读取">有文件读取</option>
+            <option value="注入">有正文注入</option>
+            <option value="yes">有技能加载</option>
+          </select>
+          <label class="line tiny"
+            ><input id="preview" type="checkbox" checked autocomplete="off" />显示提问</label
+          ><button id="order">最新在前 ↓</button>
+        </div>
+        <div id="turns"></div>
+      </section>
+      <details>
+        <summary>统计范围与限制</summary>
+        <p>
+          轮次按本机日志中的主对话执行顺序编号，包括恢复执行的轮次。同一轮、同一执行者、同一技能和同一种方式只显示首次记录。
+        </p>
+        <p>
+          “读取”表示打开了对应的 SKILL.md
+          并返回匹配的技能信息。“注入”表示日志里直接包含技能正文。无法证明后续是否执行了全部步骤。复用已有上下文或日志不全时可能没有新记录。
+        </p>
+        <p>
+          子代理有明确关联时归入主轮次。缺少关联时单列。面板仅跟踪上方选定的对话。默认显示每轮首条提问的简短摘录，取消勾选“显示提问”即可隐藏。
+        </p>
+      </details>
+    </main>
+    <script>
+      "use strict";
+      const mcp = __IS_MCP__;
+      const $ = (id) => document.getElementById(id);
+      const node = (tag, cls, txt) => {
+        const a = document.createElement(tag);
+        if (cls) a.className = cls;
+        if (txt !== undefined) a.textContent = txt;
+        return a;
+      };
+      const pad = (v) => String(v).padStart(2, "0");
+      function stamp(ms, short = false) {
+        const d = new Date(ms);
+        return (
+          (short ? "" : pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + " ") +
+          pad(d.getHours()) +
+          ":" +
+          pad(d.getMinutes())
+        );
+      }
+      let list = [],
+        view = null,
+        filter = "",
+        latest = true,
+        chosen = "",
+        last = "",
+        pending = false,
+        retry = false,
+        ticket = 0,
+        hostReady = false;
+      const key = location.hash.slice(1).split("&")[0];
+      const reqs = new Map();
+      const launchPath = "codex://plugins/skill-trace@local-skill-tools/app/skill_trace";
+      function setLaunch(id) {
+        if (mcp) return;
+        $("launch").hidden = false;
+        $("launch").href = launchPath + (id ? "?path=" + encodeURIComponent("/threads/" + id) : "");
+      }
+      setLaunch("");
+      function rpc(method, params) {
+        return new Promise((resolve, reject) => {
+          const id = ++ticket;
+          const timeout = setTimeout(() => {
+            reqs.delete(id);
+            reject(Error("等待宿主响应超时"));
+          }, 45000);
+          reqs.set(id, { resolve, reject, timeout });
+          parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+        });
+      }
+      async function request(args) {
+        if (mcp) {
+          if (!hostReady) {
+            const init = await rpc("ui/initialize", {
+              protocolVersion: "2026-01-26",
+              appInfo: { name: "skill-trace", version: "1.1.0" },
+              appCapabilities: {},
+            });
+            parent.postMessage(
+              { jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} },
+              "*",
+            );
+            hostReady = true;
+            const linked = linkedThread(init?.hostContext);
+            if (!args.id && linked) args.id = linked;
+          }
+          const result = await rpc("tools/call", { name: "skill_trace_read", arguments: args });
+          if (!result?._meta?.trace) throw Error("宿主未返回对话数据");
+          return result._meta.trace;
+        }
+        const resp = await fetch("/data?" + new URLSearchParams(args), {
+          headers: { "X-Panel-Key": key },
+          cache: "no-store",
+          credentials: "omit",
+          signal: AbortSignal.timeout(45000),
+        });
+        if (!resp.ok) throw Error("本地服务不可用");
+        return resp.json();
+      }
+      function linkedThread(context) {
+        const route = context?.["openai/deepLink"]?.url || "";
+        return /^\/threads\/([0-9a-f]{8}-[0-9a-f-]{27})$/i.exec(route)?.[1] || "";
+      }
+      if (mcp)
+        window.addEventListener("message", (e) => {
+          if (e.source !== parent || e.data?.jsonrpc !== "2.0") return;
+          if (e.data.method === "ui/notifications/host-context-changed") {
+            const id = linkedThread(e.data.params?.hostContext || e.data.params);
+            if (id && chosen !== id) pick(id);
+            return;
+          }
+          const p = reqs.get(e.data.id);
+          if (!p) return;
+          reqs.delete(e.data.id);
+          clearTimeout(p.timeout);
+          if (e.data.error) p.reject(Error("请求失败"));
+          else p.resolve(e.data.result);
+        });
+      function pick(id) {
+        if (!id) return;
+        setLaunch(id);
+        chosen = id;
+        filter = "";
+        $("type").value = "";
+        last = "";
+        $("title").textContent = list.find((x) => x.id === id)?.title || "读取中";
+        $("sid").textContent = id;
+        $("panel").hidden = true;
+        toggle(false);
+        reload();
+      }
+      function results() {
+        const q = $("search")
+          .value.toLowerCase()
+          .trim()
+          .replace(/^codex:\/\/threads\//, "")
+          .split(/[?#]/)[0]
+          .replace(/\/$/, "");
+        const rows = list.filter((s) => s.id.startsWith(q) || s.title.toLowerCase().includes(q));
+        $("matches").replaceChildren();
+        for (const s of rows) {
+          const b = node("button", s.id === chosen ? "chosen" : "");
+          b.append(
+            node("span", "", s.title),
+            node("span", "tiny", stamp(s.ms) + "  ·  " + s.count + " 轮  ·  " + s.id.slice(0, 13)),
+          );
+          b.onclick = () => pick(s.id);
+          $("matches").append(b);
+        }
+        if (!rows.length) $("matches").append(node("p", "neutral", "没有匹配的本机对话"));
+      }
+      function toggle(open) {
+        if (!chosen && !open) return;
+        $("picker").hidden = !open;
+        $("choose").setAttribute("aria-expanded", String(open));
+        $("picker").classList.toggle("float", !!chosen);
+        if (open) {
+          $("search").value = "";
+          results();
+          $("search").focus();
+        }
+      }
+      function render() {
+        const all = view.turns.flatMap((t) => t.events);
+        const names = [...new Set(all.map((x) => x.skill))].sort();
+        if (!names.includes(filter)) filter = "";
+        const known = view.turns.filter((t) => t.n);
+        $("stats").replaceChildren(
+          node("strong", "", String(known.length)),
+          " 轮对话　",
+          node("strong", "", String(names.length)),
+          " 个技能　",
+          node(
+            "strong",
+            "",
+            String(known.filter((t) => t.events.some((e) => e.type === "读取")).length),
+          ),
+          " 轮有读取",
+        );
+        $("chips").replaceChildren();
+        if (names.length)
+          for (const name of ["", ...names]) {
+            const b = node("button", "chip" + (name === filter ? " on" : ""), name || "全部技能");
+            b.setAttribute("aria-pressed", String(name === filter));
+            b.onclick = () => {
+              filter = name;
+              render();
+            };
+            $("chips").append(b);
+          }
+        const source = $("type").value;
+        $("turns").replaceChildren();
+        const turns = latest ? [...known].reverse() : known;
+        for (const t of turns.concat(view.turns.filter((t) => !t.n))) {
+          const items = t.events.filter(
+            (e) =>
+              (!filter || e.skill === filter) && (!source || source === "yes" || e.type === source),
+          );
+          if (!items.length && (filter || source)) continue;
+          const box = node("article", "item" + (items.length ? "" : " off"));
+          const head = node("div", "line spread");
+          head.append(
+            node("span", "turn", t.n ? "第 " + t.n + " 轮" : "未定位到主轮次"),
+            node("time", "tiny", t.ms ? stamp(t.ms) : "子代理"),
+          );
+          box.append(head);
+          if ($("preview").checked && t.preview) box.append(node("p", "question", t.preview));
+          if (!items.length) box.append(node("p", "tiny no", "未检出新的技能加载"));
+          for (const e of items) {
+            const row = node("div", "row");
+            row.append(
+              node("span", "badge" + (e.type === "注入" ? " inject" : ""), e.type),
+              node("span", "name", e.skill),
+            );
+            if (e.agent) row.append(node("span", "tiny", "子代理"));
+            row.append(node("time", "tiny", stamp(e.ms, !!t.n)));
+            box.append(row);
+          }
+          $("turns").append(box);
+        }
+        if (!$("turns").children.length)
+          $("turns").append(
+            node("p", "neutral", known.length ? "没有符合筛选条件的轮次" : "暂无可读取的轮次"),
+          );
+      }
+      async function reload() {
+        if (pending) {
+          retry = true;
+          return;
+        }
+        pending = true;
+        $("reload").disabled = true;
+        try {
+          const id = chosen;
+          const data = await request({ id, preview: $("preview").checked });
+          if (id !== chosen) return;
+          list = data.list;
+          if (!$("picker").hidden) results();
+          $("error").textContent = data.warning || "";
+          $("error").hidden = !data.warning;
+          $("empty").hidden = true;
+          if (data.view) {
+            view = data.view;
+            chosen = view.id;
+            setLaunch(chosen);
+            $("panel").hidden = false;
+            $("title").textContent = view.title;
+            $("sid").textContent = view.id;
+            const next = JSON.stringify(view);
+            if (last !== next) {
+              render();
+              last = next;
+            }
+          } else {
+            setLaunch("");
+            chosen = "";
+            last = "";
+            view = null;
+            $("panel").hidden = true;
+            $("title").textContent = "选择对话";
+            $("sid").textContent = "可按标题查找或粘贴链接";
+            if ($("picker").hidden) toggle(true);
+          }
+          $("dot").className = "";
+          $("state").textContent = mcp ? "已更新 " + stamp(Date.now(), true) : "自动更新";
+        } catch {
+          $("dot").className = "warn";
+          $("state").textContent = "未连接";
+          $("empty").hidden = true;
+          $("error").hidden = false;
+          $("error").textContent = mcp
+            ? "暂时无法访问插件服务，请重新打开面板。"
+            : "本地服务已断开。请运行 node codex-skills.mjs --panel 并打开新地址。";
+        } finally {
+          pending = false;
+          $("reload").disabled = false;
+          if (retry) {
+            retry = false;
+            reload();
+          }
+        }
+      }
+      $("choose").onclick = () => toggle($("picker").hidden);
+      $("search").oninput = results;
+      $("search").onkeydown = (e) => {
+        if (e.key === "Enter") $("matches").querySelector("button")?.click();
+        if (e.key === "Escape") toggle(false);
+      };
+      document.addEventListener("click", (e) => {
+        if (!$("chooser").contains(e.target)) toggle(false);
+      });
+      $("order").onclick = () => {
+        latest = !latest;
+        $("order").textContent = latest ? "最新在前 ↓" : "最早在前 ↑";
+        render();
+      };
+      $("type").onchange = render;
+      $("preview").onchange = () => {
+        if (view) render();
+        reload();
+      };
+      $("reload").onclick = reload;
+      reload();
+      if (!mcp) {
+        setInterval(() => {
+          if (!document.hidden) reload();
+        }, 5000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) reload();
+        });
+      }
+    </script>
+  </body>
+</html>
